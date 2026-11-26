@@ -28,7 +28,7 @@ from liminal_libs.machines.wsl import WslDistribution, WslError
 
 from .apis import APIS, facts
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 
 
 def _read_text(url: str) -> str:
@@ -53,6 +53,13 @@ class WslFedoraPlugin(WslDistribution):
     FALLBACK = "FedoraLinux-42"  # installed from when Microsoft's list cannot be read
     DISTRIBUTION_VAR = "WSL_FEDORA_DISTRIBUTION"
     USER_VAR = "WSL_FEDORA_USER"
+    # What it needs of a machine (0.10.1; liminal_libs.needs, 1.103.0, read by name and never called): the WSL
+    # base's rows (Windows, its build, the three virtualization rows; the internet and a desktop as parts), then its
+    # own, held to the base's `architectures` and `space_gb` by its test. The base's are read through getattr alone,
+    # so a library before 1.103.0 loads it as before.
+    NEEDS = (*getattr(WslDistribution, "NEEDS", ()),
+             ("architecture", "x86-64|arm64", "required", "the processors Fedora's WSL image is built for"),
+             ("disk", ">= 4 GiB", "part", "its install"))
 
     def api_facts(self) -> dict:
         """What it kept of its APIs while it ran, asking nothing (never `install_name`, which may read Microsoft's list):
